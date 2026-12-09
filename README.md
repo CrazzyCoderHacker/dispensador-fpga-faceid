@@ -51,17 +51,20 @@ In many hospitals, an infusion line can be opened by hand or a dose requested by
 ## Architecture
 
 ```mermaid
-flowchart LR
+flowchart TB
     subgraph PHONE["iPhone · Safari"]
+        direction LR
         UI["Web app<br/>nurse · patient · audit log"]
         FACE["Face ID<br/>passkey (private key)"]
     end
     subgraph LAPTOP["Laptop · Python"]
+        direction LR
         CF["Cloudflare Tunnel<br/>HTTPS"]
         SRV["Flask server<br/>WebAuthn verification"]
         STP["quartus_stp<br/>Tcl bridge"]
     end
     subgraph FPGA["DE10-Lite · Intel MAX 10 · 50 MHz"]
+        direction LR
         JL["jtag_link<br/>32-bit command · 224-bit status"]
         CMD["cmd_ctrl<br/>roles · 120 s session · ranges"]
         BOL["bolus_limiter<br/>lockout · max per hour"]
