@@ -51,33 +51,22 @@ In many hospitals, an infusion line can be opened by hand or a dose requested by
 ## Architecture
 
 ```mermaid
-flowchart TB
-    subgraph PHONE["iPhone · Safari"]
-        direction LR
-        UI["Web app<br/>nurse · patient · audit log"]
-        FACE["Face ID<br/>passkey (private key)"]
-    end
-    subgraph LAPTOP["Laptop · Python"]
-        direction LR
-        CF["Cloudflare Tunnel<br/>HTTPS"]
-        SRV["Flask server<br/>WebAuthn verification"]
-        STP["quartus_stp<br/>Tcl bridge"]
-    end
+flowchart LR
+    PHONE["iPhone · Safari<br/>Face ID passkey<br/>nurse · patient · audit log"]
+    SRV["Laptop · Python<br/>Flask + WebAuthn verification<br/>Cloudflare HTTPS tunnel<br/>quartus_stp Tcl bridge"]
     subgraph FPGA["DE10-Lite · Intel MAX 10 · 50 MHz"]
-        direction LR
+        direction TB
         JL["jtag_link<br/>32-bit command · 224-bit status"]
         CMD["cmd_ctrl<br/>roles · 120 s session · ranges"]
         BOL["bolus_limiter<br/>lockout · max per hour"]
         INF["infusion_ctrl<br/>FSM · closed-loop drip · alarms"]
         LOG["event log"]
+        JL --> CMD --> BOL --> INF --> LOG
     end
-    FACE <--> UI
-    UI <-- HTTPS --> CF <--> SRV <--> STP
-    STP <-- "USB-Blaster · JTAG" --> JL
-    JL --> CMD --> BOL --> INF
-    CMD --> LOG
-    INF --> LOG --> JL
-    INF --> IO["7-segment displays · LEDs<br/>switches · buttons"]
+    IO["Displays · LEDs<br/>switches · buttons"]
+    PHONE <-- HTTPS --> SRV
+    SRV <-- "JTAG over USB-Blaster" --> FPGA
+    FPGA --> IO
 ```
 
 **Design principle:** the laptop and the phone are just the interface. They verify signatures and carry commands. **10 of the 12 dispenser functions, and every clinical decision, run in the FPGA.**
